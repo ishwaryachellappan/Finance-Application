@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { AlertTriangle } from 'lucide-react'
+import HomeHeader from '../components/HomeHeader'
 import {
   db,
   type Cash,
@@ -104,10 +105,10 @@ export default function Home() {
 
   if (s.isEmpty) {
     return (
-      <div>
-        <h1 className="text-xl font-semibold">Home</h1>
+            <div>
+        <HomeHeader />
         <div className="mt-16 rounded-2xl border border-gray-200 p-6 text-center">
-          <h2 className="text-lg font-semibold">Add your first holding</h2>
+           <h2 className="text-lg font-semibold">Add your first holding</h2>
           <p className="mt-1 text-sm text-gray-500">
             Start with an FD, a fund, or your cash balance.
           </p>
@@ -132,7 +133,7 @@ export default function Home() {
 
   return (
     <div className="space-y-4">
-      <h1 className="text-xl font-semibold">Home</h1>
+      <HomeHeader />
 
       <div>
         <p className="text-xs text-gray-500">Net worth</p>

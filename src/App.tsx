@@ -1,11 +1,12 @@
 import { Route, Routes } from 'react-router-dom'
 import Layout from './components/Layout'
 import LockGate from './components/LockGate'
-import Placeholder from './components/Placeholder'
 import { ToastProvider } from './components/Toast'
+import Goals from './screens/Goals'
 import Home from './screens/Home'
 import Investments from './screens/Investments'
 import Money from './screens/Money'
+import Settings from './screens/Settings'
 
 export default function App() {
   return (
@@ -16,7 +17,8 @@ export default function App() {
             <Route path="/" element={<Home />} />
             <Route path="/investments" element={<Investments />} />
             <Route path="/money" element={<Money />} />
-            <Route path="/goals" element={<Placeholder title="Goals" />} />
+            <Route path="/goals" element={<Goals />} />
+            <Route path="/settings" element={<Settings />} />
           </Route>
         </Routes>
       </ToastProvider>
