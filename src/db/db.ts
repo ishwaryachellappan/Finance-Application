@@ -60,6 +60,7 @@ export interface Cash {
   id: number
   name: string
   balance: number
+  updatedAt?: string
 }
 
 export interface Loan {
@@ -71,7 +72,6 @@ export interface Loan {
   endDate?: string
 }
 
-
 export interface PF {
   id: number
   balance: number
@@ -80,6 +80,20 @@ export interface PF {
   employer?: number
 }
 
+export interface HoldingType {
+  id: number
+  name: string
+  nature: 'asset' | 'liability'
+  sort: number
+}
+
+export interface CustomItem {
+  id: number
+  typeId: number
+  name: string
+  amount: number
+  note?: string
+}
 
 const db = new Dexie('MoneyMatter') as Dexie & {
   fds: EntityTable<FD, 'id'>
@@ -91,10 +105,10 @@ const db = new Dexie('MoneyMatter') as Dexie & {
   settings: EntityTable<Setting, 'key'>
   cash: EntityTable<Cash, 'id'>
   loans: EntityTable<Loan, 'id'>
-    pf: EntityTable<PF, 'id'>
+  pf: EntityTable<PF, 'id'>
+  holdingTypes: EntityTable<HoldingType, 'id'>
+  items: EntityTable<CustomItem, 'id'>
 }
-
-
 
 db.version(1).stores({
   fds: '++id, maturityDate',
@@ -111,9 +125,20 @@ db.version(2).stores({
   loans: '++id',
 })
 
-
 db.version(3).stores({
   pf: '++id',
+})
+
+db.version(4).stores({
+  cards: '++id',
+  assets: '++id',
+})
+
+db.version(5).stores({
+  cards: null,
+  assets: null,
+  holdingTypes: '++id, sort',
+  items: '++id, typeId',
 })
 
 export { db }

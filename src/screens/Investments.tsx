@@ -1,8 +1,18 @@
 import { useState, type ReactNode } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { AlertTriangle, Plus } from 'lucide-react'
-import { db, type Cash, type FD, type Fund, type Loan, type PF } from '../db/db'
+import {
+  db,
+  type Cash,
+  type CustomItem,
+  type FD,
+  type Fund,
+  type HoldingType,
+  type Loan,
+  type PF,
+} from '../db/db'
 import HoldingSheet, { type Editing } from '../components/HoldingSheet'
+import TypeSheet from '../components/TypeSheet'
 import { fmtDate, inr } from '../lib/money'
 
 type Tab = 'fds' | 'funds' | 'pf' | 'other'
@@ -64,12 +74,19 @@ const card = 'rounded-2xl border border-gray-200 px-4'
 export default function Investments() {
   const [tab, setTab] = useState<Tab>('fds')
   const [editing, setEditing] = useState<Editing | null>(null)
+  const [typeEditing, setTypeEditing] = useState<HoldingType | 'new' | null>(null)
 
   const fds = useLiveQuery(() => db.fds.orderBy('maturityDate').toArray(), [], [] as FD[])
   const funds = useLiveQuery(() => db.funds.toArray(), [], [] as Fund[])
   const pf = useLiveQuery(() => db.pf.toArray(), [], [] as PF[])
   const cash = useLiveQuery(() => db.cash.toArray(), [], [] as Cash[])
   const loans = useLiveQuery(() => db.loans.toArray(), [], [] as Loan[])
+  const types = useLiveQuery(
+    () => db.holdingTypes.orderBy('sort').toArray(),
+    [],
+    [] as HoldingType[],
+  )
+  const items = useLiveQuery(() => db.items.toArray(), [], [] as CustomItem[])
 
   const fundsTotal = sum(funds.map(fundValue))
   const goldShare =
@@ -249,14 +266,63 @@ export default function Investments() {
             )}
             <AddButton label="Add loan" onClick={() => setEditing({ kind: 'loan' })} />
           </div>
+
+          {types.map((t) => {
+            const list = items.filter((i) => i.typeId === t.id)
+            return (
+              <div key={t.id}>
+                <div className="mb-1 flex items-center justify-between text-xs text-gray-500">
+                  <span>
+                    {t.name} · {t.nature === 'liability' ? 'you owe' : 'you have'}
+                  </span>
+                  <button className="text-accent" onClick={() => setTypeEditing(t)}>
+                    Edit type
+                  </button>
+                </div>
+                {list.length > 0 && (
+                  <div className={card}>
+                    {list.map((i) => (
+                      <Row
+                        key={i.id}
+                        title={i.name}
+                        sub={i.note}
+                        right={inr(i.amount)}
+                        onClick={() => setEditing({ kind: 'item', item: i })}
+                      />
+                    ))}
+                  </div>
+                )}
+                <AddButton
+                  label={`Add ${t.name}`}
+                  onClick={() => setEditing({ kind: 'item', typeId: t.id })}
+                />
+              </div>
+            )
+          })}
+
+          <button
+            onClick={() => setTypeEditing('new')}
+            className="flex w-full items-center justify-center gap-1 rounded-xl border border-dashed border-gray-300 py-3 text-sm text-accent"
+          >
+            <Plus size={16} />
+            New type
+          </button>
         </>
       )}
 
       {editing && (
         <HoldingSheet
-          key={`${editing.kind}-${editing.item?.id ?? 'new'}`}
+          key={`${editing.kind}-${editing.item?.id ?? 'new'}-${editing.kind === 'item' ? (editing.typeId ?? '') : ''}`}
           editing={editing}
           onClose={() => setEditing(null)}
+        />
+      )}
+
+      {typeEditing && (
+        <TypeSheet
+          key={typeEditing === 'new' ? 'new' : typeEditing.id}
+          type={typeEditing === 'new' ? undefined : typeEditing}
+          onClose={() => setTypeEditing(null)}
         />
       )}
     </div>

@@ -1,9 +1,16 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Outlet } from 'react-router-dom'
+import AddSheet from './AddSheet'
+import HoldingSheet from './HoldingSheet'
 import TabBar from './TabBar'
+import { ensureCategories } from '../lib/categories'
 
 export default function Layout() {
-  const [addOpen, setAddOpen] = useState(false)
+  const [sheet, setSheet] = useState<'none' | 'add' | 'holding'>('none')
+
+  useEffect(() => {
+    void ensureCategories()
+  }, [])
 
   return (
     <div className="mx-auto flex min-h-full max-w-md flex-col bg-white">
@@ -11,22 +18,13 @@ export default function Layout() {
         <Outlet />
       </main>
 
-      <TabBar onAdd={() => setAddOpen(true)} />
+      <TabBar onAdd={() => setSheet('add')} />
 
-      {addOpen && (
-        <div
-          className="fixed inset-0 z-20 flex items-end justify-center bg-black/40"
-          onClick={() => setAddOpen(false)}
-        >
-          <div
-            className="w-full max-w-md rounded-t-3xl bg-white p-6 pb-10"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="mx-auto mb-4 h-1 w-10 rounded-full bg-gray-300" />
-            <h2 className="text-lg font-semibold">Add</h2>
-            <p className="mt-2 text-gray-500">The Add sheet comes in a later step.</p>
-          </div>
-        </div>
+      {sheet === 'add' && (
+        <AddSheet onClose={() => setSheet('none')} onHolding={() => setSheet('holding')} />
+      )}
+      {sheet === 'holding' && (
+        <HoldingSheet editing={{ kind: 'fd' }} onClose={() => setSheet('none')} />
       )}
     </div>
   )
