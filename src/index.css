@@ -1,0 +1,14 @@
+@import "tailwindcss";
+@import "@fontsource-variable/inter";
+
+@theme {
+  --font-sans: "Inter Variable", system-ui, sans-serif;
+  --color-accent: #2563eb;
+}
+
+html, body, #root { height: 100%; }
+body {
+  margin: 0;
+  background: #f8f9fc;
+  -webkit-tap-highlight-color: transparent;
+}
