@@ -5,7 +5,7 @@ export interface FD {
   bank: string
   principal: number
   rate: number
-  startDate: string
+  startDate?: string
   maturityDate: string
   maturityAmount?: number
 }
@@ -56,6 +56,31 @@ export interface Setting {
   value: unknown
 }
 
+export interface Cash {
+  id: number
+  name: string
+  balance: number
+}
+
+export interface Loan {
+  id: number
+  lender: string
+  outstanding: number
+  rate: number
+  emi: number
+  endDate?: string
+}
+
+
+export interface PF {
+  id: number
+  balance: number
+  asOf: string
+  employee?: number
+  employer?: number
+}
+
+
 const db = new Dexie('MoneyMatter') as Dexie & {
   fds: EntityTable<FD, 'id'>
   funds: EntityTable<Fund, 'id'>
@@ -64,7 +89,12 @@ const db = new Dexie('MoneyMatter') as Dexie & {
   incomes: EntityTable<Income, 'id'>
   goals: EntityTable<Goal, 'id'>
   settings: EntityTable<Setting, 'key'>
+  cash: EntityTable<Cash, 'id'>
+  loans: EntityTable<Loan, 'id'>
+    pf: EntityTable<PF, 'id'>
 }
+
+
 
 db.version(1).stores({
   fds: '++id, maturityDate',
@@ -74,6 +104,16 @@ db.version(1).stores({
   incomes: '++id, date',
   goals: '++id',
   settings: 'key',
+})
+
+db.version(2).stores({
+  cash: '++id',
+  loans: '++id',
+})
+
+
+db.version(3).stores({
+  pf: '++id',
 })
 
 export { db }
