@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useLiveQuery } from 'dexie-react-hooks'
-import { ArrowLeft, ChevronRight, Download, Lock, Trash2, Upload } from 'lucide-react'
+import { ArrowLeft, ChevronRight, Download, FileSpreadsheet, Lock, Trash2, Upload } from 'lucide-react'
 import { db } from '../db/db'
 import { setSetting } from '../lib/settings'
 import BackupSheet from '../components/BackupSheet'
@@ -91,7 +91,16 @@ export default function Settings() {
         <h1 className="text-xl font-semibold">Settings</h1>
       </div>
 
+
       <Section title="Your data">
+
+                <Row
+          icon={<FileSpreadsheet size={20} />}
+          title="Export to Excel"
+          sub="Choose what to include"
+          onClick={() => navigate('/export')}
+        />
+        
         <Row
           icon={<Download size={20} />}
           title="Export backup"
